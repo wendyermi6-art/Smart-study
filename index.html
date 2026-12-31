@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Study</title>
+<style>
+:root{--bg:#0b1120;--card:#151e32;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--bad:#ef4444;--line:#283548}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:85px}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;color:var(--accent);z-index:2}
+h1{font-size:1.15rem}h2{font-size:1rem;margin-bottom:6px}
+main{max-width:600px;margin:auto;padding:14px}
+section{display:none}section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;font-size:.88rem}
+ul{padding-left:18px}small{color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.chip,.btn,.option{border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+.chip{padding:6px 14px;border-radius:99px;white-space:nowrap}
+.btn,.option{display:block;width:100%;padding:11px;border-radius:10px;margin-top:8px;font-size:.9rem}
+.option{text-align:left}
+.btn,.chip.active{background:var(--accent);color:var(--bg);font-weight:700}
+.option.selected{border-color:var(--accent);background:#173450}
+.option.correct{border-color:var(--ok);color:#86efac}
+.option.wrong{border-color:var(--bad);color:#fca5a5}
+input{display:block;width:100%;margin-top:4px;padding:11px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+label{display:block;margin-top:10px;color:var(--muted)}
+progress{width:100%;accent-color:var(--accent)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:12px 0;font-size:.78rem}
+nav button.active{color:var(--accent)}
+#join{position:fixed;inset:0;background:var(--bg);z-index:5;padding:60px 16px;overflow:auto}
+#join form{max-width:420px;margin:auto}
+</style>
+</head>
+<body>
+<div id="join">
+  <form class="card" id="joinForm">
+    <h1>Smart Study</h1>
+    <label>Full name<input id="jName" required></label>
+    <label>Phone number (09… or +251…)<input id="jPhone" type="tel" required></label>
+    <button class="btn">Join</button>
+  </form>
+</div>
+<header><h1>Smart Study</h1><b id="streak"></b></header>
+<main>
+  <section id="home">
+    <div class="card" id="stats"></div>
+    <div class="card"><h2>Topic mastery</h2><div id="bars"></div></div>
+    <button class="btn" onclick="goTab('exam')">Start mock test</button>
+    <button class="btn" onclick="reviewMistakes()">Review mistakes</button>
+  </section>
+  <section id="notes"><div id="noteList"></div></section>
+  <section id="practice"><div class="chips" id="pChips"></div><div id="pList"></div></section>
+  <section id="exam">
+    <div class="card" id="setup">
+      <h2>Mock test</h2>
+      <div class="chips" id="eChips"></div>
+      <p id="eInfo"></p>
+      <button class="btn" onclick="startExam()">Start timed mock</button>
+    </div>
+    <div id="run"></div>
+  </section>
+  <section id="profile">
+    <form class="card" id="profileForm">
+      <h2>My profile</h2>
+      <p id="pPhone"></p>
+      <label>Full name<input id="name" required></label>
+      <label>School<input id="school"></label>
+      <label>Grade or year<input id="grade"></label>
+      <button class="btn">Save profile</button>
+      <button type="button" class="btn" onclick="logout()">Log out</button>
+    </form>
+  </section>
+</main>
+<nav>
+  <button data-tab="home" onclick="goTab('home')">📊<br>Home</button>
+  <button data-tab="notes" onclick="goTab('notes')">📘<br>Notes</button>
+  <button data-tab="practice" onclick="goTab('practice')">✍️<br>Practice</button>
+  <button data-tab="exam" onclick="goTab('exam')">⏱️<br>Mock</button>
+  <button data-tab="profile" onclick="goTab('profile')">👤<br>Profile</button>
+</nav>
+<script>
+// ADD YOUR SUBJECTS, NOTES AND QUESTIONS HERE
+const subjects = ["All","Logic","English","Study Skills"];
+const notes = [
+ ["Logic","Conditional statements (P → Q)",["False only when P is true and Q is false.","The contrapositive (¬Q → ¬P) is equivalent."]],
+ ["English","Prepositions of time",["'at' for clock times","'on' for days and dates","'in' for months and years"]],
+ ["Study Skills","Active recall and spacing",["Testing yourself beats re-reading.","Review missed questions after 24 hours."]]
+];
+// answer: 0 = first option
+const bank = [
+ {id:1,subject:"Logic",q:"When is P → Q false?",options:["P false, Q true","P true, Q false","Both false","Both true"],answer:1,exp:"A true premise leads to a false conclusion."},
+ {id:2,subject:"Logic",q:"Which is equivalent to 'If it rains, the ground is wet'?",options:["If the ground is wet, it rained.","If it does not rain, the ground is dry.","If the ground is not wet, it did not rain.","It rains and the ground is dry."],answer:2,exp:"This is the contrapositive."},
+ {id:3,subject:"English",q:"She was born ___ 2005 ___ Hawassa.",options:["on / in","in / in","at / on","in / at"],answer:1,exp:"Use 'in' for years and cities."},
+ {id:4,subject:"English",q:"Our exam starts ___ 8:30 AM sharp.",options:["in","on","at","by"],answer:2,exp:"Use 'at' for clock times."},
+ {id:5,subject:"Study Skills",q:"You are stuck on a hard question in a timed exam. What should you do?",options:["Spend 15 minutes on it","Leave it permanently","Skip it and return later","Guess immediately"],answer:2,exp:"Secure the easy points first."}
+];
+
+const $ = id => document.getElementById(id);
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+let user = load("smartstudy_user");
+// Keeps progress from the old StudyHub app
+let state = load("studyhub_pro_v1") || {streak:1,lastVisit:new Date().toDateString(),testsTaken:0,totalAnswered:0,totalCorrect:0,subjectStats:{},mistakes:[]};
+const save = () => store("studyhub_pro_v1", state);
+
+const today = new Date().toDateString();
+if (state.lastVisit !== today) {
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  state.streak = state.lastVisit === y.toDateString() ? state.streak + 1 : 1;
+  state.lastVisit = today;
+}
+save();
+
+let pSubj = "All", eSubj = "All", quiz = null, timer;
+const pick = s => bank.filter(q => s === "All" || q.subject === s);
+const chips = (id,cur,fn) => $(id).innerHTML = subjects.map(s => `<button class="chip ${s===cur?'active':''}" onclick="${fn}('${s}')">${s}</button>`).join("");
+
+function goTab(t) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === t));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  if (t === "home") home();
+  scrollTo(0,0);
+}
+
+function home() {
+  $("streak").textContent = `🔥 ${state.streak} day streak`;
+  const acc = state.totalAnswered ? Math.round(state.totalCorrect / state.totalAnswered * 100) : 0;
+  $("stats").textContent = `Mocks: ${state.testsTaken}  |  Accuracy: ${acc}%  |  To review: ${state.mistakes.length}`;
+  $("bars").innerHTML = Object.entries(state.subjectStats).map(([s,d]) =>
+    `<p>${s}: ${d.right}/${d.total}</p><progress max="${d.total}" value="${d.right}"></progress>`).join("") || "<small>Take a mock to see your results.</small>";
+}
+
+function practiceSubj(s) {
+  pSubj = s; chips("pChips", s, "practiceSubj");
+  $("pList").innerHTML = pick(s).map(q => `<div class="card" id="p${q.id}"><h2>${q.q}</h2>${q.options.map((o,i) => `<button class="option" onclick="check(${q.id},${i})">${o}</button>`).join("")}<p hidden>💡 ${q.exp}</p></div>`).join("");
+}
+
+function check(id, chosen) {
+  const q = bank.find(x => x.id === id), box = $("p" + id);
+  box.querySelectorAll(".option").forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add("correct");
+    else if (i === chosen) b.classList.add("wrong");
+  });
+  box.querySelector("p").hidden = false;
+  if (chosen !== q.answer && !state.mistakes.includes(id)) { state.mistakes.push(id); save(); }
+}
+
+function examSubj(s) {
+  eSubj = s; chips("eChips", s, "examSubj");
+  const n = pick(s).length;
+  $("eInfo").textContent = `${n} questions, ${n} minutes`;
+}
+
+function reviewMistakes() {
+  if (!state.mistakes.length) return alert("No mistakes to review yet.");
+  goTab("exam");
+  startExam(true);
+}
+
+function startExam(review) {
+  const list = review ? bank.filter(q => state.mistakes.includes(q.id)) : pick(eSubj);
+  if (!list.length) return;
+  clearInterval(timer);
+  quiz = {list, review, answers:[], end: Date.now() + list.length * 60000};
+  $("setup").hidden = true;
+  $("run").innerHTML = `<div class="card">${review ? "Mistake review" : "Mock exam"} ⏱️ <b id="clock"></b></div>` +
+    list.map((q,n) => `<div class="card" id="e${n}"><h2>${n+1}. ${q.q}</h2>${q.options.map((o,i) => `<button class="option" onclick="answer(${n},${i})">${o}</button>`).join("")}</div>`).join("") +
+    `<button class="btn" onclick="submitExam()">Submit</button>`;
+  tick();
+  if (quiz) timer = setInterval(tick, 500);
+}
+
+function tick() {
+  const left = Math.max(0, Math.ceil((quiz.end - Date.now()) / 1000));
+  $("clock").textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+  if (!left) submitExam();
+}
+
+function answer(n,i) {
+  quiz.answers[n] = i;
+  $("e"+n).querySelectorAll(".option").forEach((b,k) => b.classList.toggle("selected", k === i));
+}
+
+function submitExam() {
+  if (!quiz) return;
+  clearInterval(timer);
+  const {list, answers, review} = quiz;
+  quiz = null;
+  let score = 0;
+  const html = list.map((q,n) => {
+    const ok = answers[n] === q.answer;
+    if (ok) { score++; state.mistakes = state.mistakes.filter(id => id !== q.id); }
+    else if (!state.mistakes.includes(q.id)) state.mistakes.push(q.id);
+    if (!review) {
+      const d = state.subjectStats[q.subject] ||= {right:0,total:0};
+      d.total++; if (ok) d.right++;
+    }
+    return `<div class="card"><h2>${ok ? "✅" : "❌"} ${q.q}</h2><p>Your answer: ${q.options[answers[n]] ?? "Skipped"}</p><p>Correct: ${q.options[q.answer]}</p><small>💡 ${q.exp}</small></div>`;
+  }).join("");
+  if (!review) { state.testsTaken++; state.totalAnswered += list.length; state.totalCorrect += score; }
+  save();
+  $("run").innerHTML = `<div class="card"><h2>Score: ${score}/${list.length} (${Math.round(score/list.length*100)}%)</h2><button class="btn" onclick="newTest()">New test</button></div>` + html;
+  scrollTo(0,0);
+}
+
+function newTest() { $("run").innerHTML = ""; $("setup").hidden = false; examSubj(eSubj); }
+
+function showUser() {
+  $("join").hidden = !!(user && user.loggedIn);
+  if (!user) return;
+  $("pPhone").textContent = "Phone: " + user.phone;
+  for (const k of ["name","school","grade"]) $(k).value = user[k] || "";
+}
+$("joinForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("jName").value.trim();
+  const phone = $("jPhone").value.replace(/[\s-]/g,"").replace(/^(\+?251|0)/,"+251");
+  if (!name || !/^\+251[79]\d{8}$/.test(phone)) return alert("Enter your name and a valid phone number.");
+  user = {...(user && user.phone === phone ? user : {phone}), name, loggedIn:true};
+  store("smartstudy_user", user); showUser(); goTab("home");
+};
+$("profileForm").onsubmit = e => {
+  e.preventDefault();
+  for (const k of ["name","school","grade"]) user[k] = $(k).value.trim();
+  store("smartstudy_user", user); alert("Profile saved");
+};
+function logout() { user.loggedIn = false; store("smartstudy_user", user); showUser(); }
+
+$("noteList").innerHTML = notes.map(([s,t,p]) => `<div class="card"><small>${s}</small><h2>${t}</h2><ul>${p.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+practiceSubj("All"); examSubj("All"); showUser(); goTab("home");
+</script>
+</body>
+</html>
