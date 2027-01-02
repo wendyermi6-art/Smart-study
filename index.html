@@ -1,237 +1,505 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Study</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17694a">
+<title>Let's Study — Study Sprint</title>
 <style>
-:root{--bg:#0b1120;--card:#151e32;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--bad:#ef4444;--line:#283548}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:85px}
-header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;color:var(--accent);z-index:2}
-h1{font-size:1.15rem}h2{font-size:1rem;margin-bottom:6px}
-main{max-width:600px;margin:auto;padding:14px}
-section{display:none}section.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;font-size:.88rem}
-ul{padding-left:18px}small{color:var(--muted)}
-.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-.chip,.btn,.option{border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
-.chip{padding:6px 14px;border-radius:99px;white-space:nowrap}
-.btn,.option{display:block;width:100%;padding:11px;border-radius:10px;margin-top:8px;font-size:.9rem}
-.option{text-align:left}
-.btn,.chip.active{background:var(--accent);color:var(--bg);font-weight:700}
-.option.selected{border-color:var(--accent);background:#173450}
-.option.correct{border-color:var(--ok);color:#86efac}
-.option.wrong{border-color:var(--bad);color:#fca5a5}
-input{display:block;width:100%;margin-top:4px;padding:11px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-label{display:block;margin-top:10px;color:var(--muted)}
-progress{width:100%;accent-color:var(--accent)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
-nav button{flex:1;background:none;border:0;color:var(--muted);padding:12px 0;font-size:.78rem}
-nav button.active{color:var(--accent)}
-#join{position:fixed;inset:0;background:var(--bg);z-index:5;padding:60px 16px;overflow:auto}
-#join form{max-width:420px;margin:auto}
+:root{
+  color-scheme:light dark;
+  --bg:#eef6f1;--card:#fff;--ink:#12382b;--muted:#4a6b5f;
+  --go:#17694a;--go-soft:#d9efe4;--on:#fff;--line:#bcd8ca;
+  --sun:#e09f1f;--bad:#c94a4a;--radius:14px
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0d211a;--card:#163328;--ink:#e6f4ed;--muted:#9ec2b2;
+    --go:#6ed3a6;--go-soft:#1e4737;--on:#08261a;--line:#2d5848
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 "Trebuchet MS",system-ui,-apple-system,sans-serif
+}
+header{
+  position:sticky;top:0;z-index:5;backdrop-filter:blur(8px);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  border-bottom:1px solid var(--line)
+}
+.topbar{
+  max-width:640px;margin:auto;padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.2px}
+.badge{
+  font-size:.75rem;padding:3px 8px;border-radius:999px;
+  background:var(--go-soft);color:var(--ink);border:1px solid var(--line)
+}
+main{max-width:640px;margin:auto;padding:18px 16px 104px}
+h1{font-size:1.85rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.92rem}
+.box{
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:var(--radius);padding:14px;margin:12px 0
+}
+.hero{
+  background:linear-gradient(135deg,var(--go-soft),var(--card));
+  border:1.5px solid var(--line);border-radius:18px;padding:18px;margin:8px 0 14px
+}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.grid3{grid-template-columns:1fr}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:1.25rem}
+button,input,select{
+  font:inherit;color:inherit;border-radius:11px;padding:11px 14px;
+  border:1.5px solid var(--line);background:var(--card);width:100%;margin-top:8px
+}
+button{cursor:pointer;text-align:left;transition:transform .06s ease,border-color .15s ease}
+button:active{transform:scale(.99)}
+.go{background:var(--go);color:var(--on);border-color:var(--go);text-align:center;font-weight:700}
+.ghost{background:transparent;text-align:center}
+.right{border-color:var(--go);background:var(--go-soft);font-weight:700}
+.wrong{border-color:var(--bad);border-style:dashed}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  border-radius:999px;font-size:.82rem;border:1px solid var(--line);background:var(--card)
+}
+.bar{height:8px;border-radius:999px;background:var(--go-soft);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--go);border-radius:999px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{width:auto;margin:0;padding:7px 12px;font-size:.88rem;border-radius:999px}
+.chips button[aria-pressed="true"]{background:var(--go);color:var(--on);border-color:var(--go)}
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:10;
+  display:flex;background:var(--card);border-top:1.5px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)
+}
+nav button{
+  border:0;margin:0;border-radius:0;text-align:center;
+  padding:12px 2px;font-size:.8rem;background:transparent
+}
+nav button[aria-current]{background:var(--go);color:var(--on);font-weight:700}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--sun)}
 </style>
 </head>
 <body>
-<div id="join">
-  <form class="card" id="joinForm">
-    <h1>Smart Study</h1>
-    <label>Full name<input id="jName" required></label>
-    <label>Phone number (09… or +251…)<input id="jPhone" type="tel" required></label>
-    <button class="btn">Join</button>
-  </form>
-</div>
-<header><h1>Smart Study</h1><b id="streak"></b></header>
-<main>
-  <section id="home">
-    <div class="card" id="stats"></div>
-    <div class="card"><h2>Topic mastery</h2><div id="bars"></div></div>
-    <button class="btn" onclick="goTab('exam')">Start mock test</button>
-    <button class="btn" onclick="reviewMistakes()">Review mistakes</button>
-  </section>
-  <section id="notes"><div id="noteList"></div></section>
-  <section id="practice"><div class="chips" id="pChips"></div><div id="pList"></div></section>
-  <section id="exam">
-    <div class="card" id="setup">
-      <h2>Mock test</h2>
-      <div class="chips" id="eChips"></div>
-      <p id="eInfo"></p>
-      <button class="btn" onclick="startExam()">Start timed mock</button>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span>Let's Study</span>
+      <span class="badge">Sprint PWA</span>
     </div>
-    <div id="run"></div>
-  </section>
-  <section id="profile">
-    <form class="card" id="profileForm">
-      <h2>My profile</h2>
-      <p id="pPhone"></p>
-      <label>Full name<input id="name" required></label>
-      <label>School<input id="school"></label>
-      <label>Grade or year<input id="grade"></label>
-      <button class="btn">Save profile</button>
-      <button type="button" class="btn" onclick="logout()">Log out</button>
-    </form>
-  </section>
-</main>
-<nav>
-  <button data-tab="home" onclick="goTab('home')">📊<br>Home</button>
-  <button data-tab="notes" onclick="goTab('notes')">📘<br>Notes</button>
-  <button data-tab="practice" onclick="goTab('practice')">✍️<br>Practice</button>
-  <button data-tab="exam" onclick="goTab('exam')">⏱️<br>Mock</button>
-  <button data-tab="profile" onclick="goTab('profile')">👤<br>Profile</button>
-</nav>
+    <div class="row" style="gap:6px">
+      <span class="pill" id="hdr-streak">0d streak</span>
+      <span class="pill" id="hdr-xp">0 XP</span>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
 <script>
-// ADD YOUR SUBJECTS, NOTES AND QUESTIONS HERE
-const subjects = ["All","Logic","English","Study Skills"];
-const notes = [
- ["Logic","Conditional statements (P → Q)",["False only when P is true and Q is false.","The contrapositive (¬Q → ¬P) is equivalent."]],
- ["English","Prepositions of time",["'at' for clock times","'on' for days and dates","'in' for months and years"]],
- ["Study Skills","Active recall and spacing",["Testing yourself beats re-reading.","Review missed questions after 24 hours."]]
-];
-// answer: 0 = first option
-const bank = [
- {id:1,subject:"Logic",q:"When is P → Q =false?",options:["P false, Q true","P true, Q false","Both false","Both true"],answer:1,exp:"A true premise leads to a false conclusion."},
- {id:2,subject:"Logic",q:"Which is equivalent to 'If it rains, the ground is wet'?",options:["If the ground is wet, it rained.","If it does not rain, the ground is dry.","If the ground is not wet, it did not rain.","It rains and the ground is dry."],answer:2,exp:"This is the contrapositive."},
- {id:3,subject:"English",q:"She was born ___ 2005 ___ Hawassa.",options:["on / in","in / in","at / on","in / at"],answer:1,exp:"Use 'in' for years and cities."},
- {id:4,subject:"English",q:"Our exam starts ___ 8:30 AM sharp.",options:["in","on","at","by"],answer:2,exp:"Use 'at' for clock times."},
- {id:5,subject:"Study Skills",q:"You are stuck on a hard question in a timed exam. What should you do?",options:["Spend 15 minutes on it","Leave it permanently","Skip it and return later","Guess immediately"],answer:2,exp:"Secure the easy points first."}
-];
+const LEVELS = {
+  1: { label: "Level 1 · Foundations", mult: 1, secs: 25 },
+  2: { label: "Level 2 · Past-Exam Sprint", mult: 1.5, secs: 18 },
+  3: { label: "Level 3 · Finals Blitz", mult: 2, secs: 12 }
+};
 
-const $ = id => document.getElementById(id);
-const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const store = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const SUBJECTS = {
+  Math: {
+    course: "Quantitative & Calculus Prep",
+    lesson: "Percentages: (part/whole)×100. Linear equations isolate x. Check mental estimates against powers of 2 and 7.",
+    q: [
+      ["What is 25% of 80?", ["15", "20", "25"], 1, 1, "0.25 × 80 = 20."],
+      ["7 × 8 = ?", ["54", "56", "64"], 1, 1, "7 × 8 = 56."],
+      ["Solve: x + 9 = 15", ["6", "7", "24"], 0, 1, "Subtract 9 from both sides to get x = 6."],
+      ["If f(x) = 2x² − 3, what is f(3)?", ["15", "18", "21"], 0, 2, "2(9) − 3 = 15."],
+      ["Derivative of x³ with respect to x is", ["3x²", "x²", "3x³"], 0, 3, "Power rule: d/dx(xⁿ) = n·xⁿ⁻¹."]
+    ]
+  },
+  Science: {
+    course: "General Sciences & Bio",
+    lesson: "Photosynthesis converts CO₂ + H₂O into glucose and O₂ using light. Memorize key formulas and planetary order.",
+    q: [
+      ["Which gas do plants take in for photosynthesis?", ["Oxygen", "Nitrogen", "Carbon dioxide"], 2, 1, "Plants absorb CO₂ and release O₂."],
+      ["The chemical formula of water is", ["H₂O", "CO₂", "O₂"], 0, 1, "Two hydrogen atoms bonded to one oxygen atom."],
+      ["Which planet is closest to the Sun?", ["Venus", "Mercury", "Mars"], 1, 1, "Mercury orbits closest to the Sun."],
+      ["Which organelle generates most ATP in eukaryotes?", ["Ribosome", "Mitochondrion", "Golgi body"], 1, 2, "Mitochondria drive oxidative phosphorylation."],
+      ["pH of a neutral aqueous solution at 25°C is", ["5", "7", "9"], 1, 2, "Pure water sits at pH 7."]
+    ]
+  },
+  English: {
+    course: "Academic English & Usage",
+    lesson: "Identify parts of speech by function in context. Watch irregular plurals and exact antonyms in exam stems.",
+    q: [
+      ["Which word is a verb?", ["Run", "Blue", "Table"], 0, 1, "Run expresses an action."],
+      ["Plural of “child”", ["Childs", "Children", "Childes"], 1, 1, "Children is the irregular plural."],
+      ["Opposite of “ancient”", ["Old", "Modern", "Large"], 1, 1, "Modern contrasts with ancient."],
+      ["Choose the best word: The findings were ___ with prior trials.", ["consistent", "persist", "consist"], 0, 2, "Adjective 'consistent' fits the sentence."],
+      ["“Ephemeral” most nearly means", ["Short-lived", "Permanent", "Loud"], 0, 3, "Ephemeral describes something brief or fleeting."]
+    ]
+  }
+};
 
-let user = load("smartstudy_user");
-// Keeps progress from the old StudyHub app
-let state = load("studyhub_pro_v1") || {streak:1,lastVisit:new Date().toDateString(),testsTaken:0,totalAnswered:0,totalCorrect:0,subjectStats:{},mistakes:[]};
-const save = () => store("studyhub_pro_v1", state);
+const todayKey = () => new Date().toISOString().slice(0, 10);
 
-const today = new Date().toDateString();
-if (state.lastVisit !== today) {
-  const y = new Date(); y.setDate(y.getDate() - 1);
-  state.streak = state.lastVisit === y.toDateString() ? state.streak + 1 : 1;
-  state.lastVisit = today;
-}
-save();
+let S = {
+  name: "Student",
+  xp: 0,
+  done: 0,
+  correct: 0,
+  answered: 0,
+  streak: 0,
+  lastDay: "",
+  level: 1,
+  group: ["Hana", "Dawit"],
+  groupScores: { Hana: 0, Dawit: 0 },
+  mastery: { Math: 0, Science: 0, English: 0 }
+};
 
-let pSubj = "All", eSubj = "All", quiz = null, timer;
-const pick = s => bank.filter(q => s === "All" || q.subject === s);
-const chips = (id,cur,fn) => $(id).innerHTML = subjects.map(s => `<button class="chip ${s===cur?'active':''}" onclick="${fn}('${s}')">${s}</button>`).join("");
+try {
+  const saved = JSON.parse(localStorage.getItem("sprint") || "{}");
+  S = {
+    ...S,
+    ...saved,
+    groupScores: { ...S.groupScores, ...(saved.groupScores || {}) },
+    mastery: { ...S.mastery, ...(saved.mastery || {}) }
+  };
+} catch (e) {}
 
-function goTab(t) {
-  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === t));
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
-  if (t === "home") home();
-  scrollTo(0,0);
-}
+const save = () => {
+  try { localStorage.setItem("sprint", JSON.stringify(S)); } catch (e) {}
+  updateHeader();
+};
 
-function home() {
-  $("streak").textContent = `🔥 ${state.streak} day streak`;
-  const acc = state.totalAnswered ? Math.round(state.totalCorrect / state.totalAnswered * 100) : 0;
-  $("stats").textContent = `Mocks: ${state.testsTaken}  |  Accuracy: ${acc}%  |  To review: ${state.mistakes.length}`;
-  $("bars").innerHTML = Object.entries(state.subjectStats).map(([s,d]) =>
-    `<p>${s}: ${d.right}/${d.total}</p><progress max="${d.total}" value="${d.right}"></progress>`).join("") || "<small>Take a mock to see your results.</small>";
-}
+const touchStreak = () => {
+  const t = todayKey();
+  if (S.lastDay === t) return;
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  S.streak = S.lastDay === yesterday ? S.streak + 1 : 1;
+  S.lastDay = t;
+};
 
-function practiceSubj(s) {
-  pSubj = s; chips("pChips", s, "practiceSubj");
-  $("pList").innerHTML = pick(s).map(q => `<div class="card" id="p${q.id}"><h2>${q.q}</h2>${q.options.map((o,i) => `<button class="option" onclick="check(${q.id},${i})">${o}</button>`).join("")}<p hidden>💡 ${q.exp}</p></div>`).join("");
-}
+const app = document.getElementById("app");
+const nav = document.getElementById("nav");
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function check(id, chosen) {
-  const q = bank.find(x => x.id === id), box = $("p" + id);
-  box.querySelectorAll(".option").forEach((b,i) => {
-    b.disabled = true;
-    if (i === q.answer) b.classList.add("correct");
-    else if (i === chosen) b.classList.add("wrong");
-  });
-  box.querySelector("p").hidden = false;
-  if (chosen !== q.answer && !state.mistakes.includes(id)) { state.mistakes.push(id); save(); }
-}
+let page = "Home";
+let quiz = null; // { mode: "solo"|"group", s, level, list, i, score, pick, turn, left, timerId }
 
-function examSubj(s) {
-  eSubj = s; chips("eChips", s, "examSubj");
-  const n = pick(s).length;
-  $("eInfo").textContent = `${n} questions, ${n} minutes`;
-}
-
-function reviewMistakes() {
-  if (!state.mistakes.length) return alert("No mistakes to review yet.");
-  goTab("exam");
-  startExam(true);
-}
-
-function startExam(review) {
-  const list = review ? bank.filter(q => state.mistakes.includes(q.id)) : pick(eSubj);
-  if (!list.length) return;
-  clearInterval(timer);
-  quiz = {list, review, answers:[], end: Date.now() + list.length * 60000};
-  $("setup").hidden = true;
-  $("run").innerHTML = `<div class="card">${review ? "Mistake review" : "Mock exam"} ⏱️ <b id="clock"></b></div>` +
-    list.map((q,n) => `<div class="card" id="e${n}"><h2>${n+1}. ${q.q}</h2>${q.options.map((o,i) => `<button class="option" onclick="answer(${n},${i})">${o}</button>`).join("")}</div>`).join("") +
-    `<button class="btn" onclick="submitExam()">Submit</button>`;
-  tick();
-  if (quiz) timer = setInterval(tick, 500);
-}
-
-function tick() {
-  const left = Math.max(0, Math.ceil((quiz.end - Date.now()) / 1000));
-  $("clock").textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
-  if (!left) submitExam();
+function updateHeader() {
+  document.getElementById("hdr-streak").textContent = `${S.streak}d streak`;
+  document.getElementById("hdr-xp").textContent = `${S.xp} XP`;
 }
 
-function answer(n,i) {
-  quiz.answers[n] = i;
-  $("e"+n).querySelectorAll(".option").forEach((b,k) => b.classList.toggle("selected", k === i));
+function stopTimer() {
+  if (quiz && quiz.timerId) {
+    clearInterval(quiz.timerId);
+    quiz.timerId = null;
+  }
 }
 
-function submitExam() {
-  if (!quiz) return;
-  clearInterval(timer);
-  const {list, answers, review} = quiz;
+function go(p) {
+  stopTimer();
+  page = p;
   quiz = null;
-  let score = 0;
-  const html = list.map((q,n) => {
-    const ok = answers[n] === q.answer;
-    if (ok) { score++; state.mistakes = state.mistakes.filter(id => id !== q.id); }
-    else if (!state.mistakes.includes(q.id)) state.mistakes.push(q.id);
-    if (!review) {
-      const d = state.subjectStats[q.subject] ||= {right:0,total:0};
-      d.total++; if (ok) d.right++;
-    }
-    return `<div class="card"><h2>${ok ? "✅" : "❌"} ${q.q}</h2><p>Your answer: ${q.options[answers[n]] ?? "Skipped"}</p><p>Correct: ${q.options[q.answer]}</p><small>💡 ${q.exp}</small></div>`;
-  }).join("");
-  if (!review) { state.testsTaken++; state.totalAnswered += list.length; state.totalCorrect += score; }
+  render();
+}
+
+function setLevel(lvl) {
+  S.level = lvl;
   save();
-  $("run").innerHTML = `<div class="card"><h2>Score: ${score}/${list.length} (${Math.round(score/list.length*100)}%)</h2><button class="btn" onclick="newTest()">New test</button></div>` + html;
-  scrollTo(0,0);
+  render();
 }
 
-function newTest() { $("run").innerHTML = ""; $("setup").hidden = false; examSubj(eSubj); }
-
-function showUser() {
-  $("join").hidden = !!(user && user.loggedIn);
-  if (!user) return;
-  $("pPhone").textContent = "Phone: " + user.phone;
-  for (const k of ["name","school","grade"]) $(k).value = user[k] || "";
+function getQuestions(subject, level) {
+  const all = SUBJECTS[subject].q;
+  const filtered = all.filter(item => item[3] <= level);
+  return filtered.length ? filtered : all;
 }
-$("joinForm").onsubmit = e => {
-  e.preventDefault();
-  const name = $("jName").value.trim();
-  const phone = $("jPhone").value.replace(/[\s-]/g,"").replace(/^(\+?251|0)/,"+251");
-  if (!name || !/^\+251[79]\d{8}$/.test(phone)) return alert("Enter your name and a valid phone number.");
-  user = {...(user && user.phone === phone ? user : {phone}), name, loggedIn:true};
-  store("smartstudy_user", user); showUser(); goTab("home");
-};
-$("profileForm").onsubmit = e => {
-  e.preventDefault();
-  for (const k of ["name","school","grade"]) user[k] = $(k).value.trim();
-  store("smartstudy_user", user); alert("Profile saved");
-};
-function logout() { user.loggedIn = false; store("smartstudy_user", user); showUser(); }
 
-$("noteList").innerHTML = notes.map(([s,t,p]) => `<div class="card"><small>${s}</small><h2>${t}</h2><ul>${p.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
-practiceSubj("All"); examSubj("All"); showUser(); goTab("home");
+function start(subject, mode = "solo") {
+  stopTimer();
+  const lvl = S.level || 1;
+  const list = getQuestions(subject, lvl);
+  page = "Exams";
+  quiz = {
+    mode,
+    s: subject,
+    level: lvl,
+    list,
+    i: 0,
+    score: 0,
+    pick: null,
+    turn: 0,
+    left: LEVELS[lvl].secs,
+    timerId: null
+  };
+  render();
+  startTimer();
+}
+
+function startTimer() {
+  stopTimer();
+  if (!quiz || quiz.i >= quiz.list.length || quiz.pick !== null) return;
+  quiz.timerId = setInterval(() => {
+    if (!quiz || quiz.pick !== null) return stopTimer();
+    quiz.left--;
+    const el = document.getElementById("q-timer");
+    if (el) el.textContent = `${quiz.left}s`;
+    if (quiz.left <= 0) {
+      answer(-1);
+    }
+  }, 1000);
+}
+
+function answer(n) {
+  if (!quiz || quiz.pick !== null) return;
+  stopTimer();
+  quiz.pick = n;
+  const [, , correct] = quiz.list[quiz.i];
+  const isRight = n === correct;
+  const pts = Math.round(10 * LEVELS[quiz.level].mult);
+
+  touchStreak();
+  S.answered++;
+  if (isRight) {
+    quiz.score++;
+    S.correct++;
+    S.xp += pts;
+    S.mastery[quiz.s] = Math.min(100, (S.mastery[quiz.s] || 0) + 15);
+    if (quiz.mode === "group" && S.group.length) {
+      const player = S.group[quiz.turn % S.group.length];
+      S.groupScores[player] = (S.groupScores[player] || 0) + pts;
+    }
+  }
+  save();
+  render();
+}
+
+function next() {
+  if (!quiz) return;
+  quiz.i++;
+  quiz.turn++;
+  quiz.pick = null;
+  quiz.left = LEVELS[quiz.level].secs;
+  if (quiz.i === quiz.list.length) {
+    S.done++;
+    save();
+  }
+  render();
+  startTimer();
+}
+
+function addMember() {
+  const input = document.getElementById("m");
+  const v = input.value.trim();
+  if (!v) return;
+  if (!S.group.includes(v)) {
+    S.group.push(v);
+    S.groupScores[v] = S.groupScores[v] || 0;
+    save();
+  }
+  render();
+}
+
+function rename() {
+  const v = document.getElementById("n").value.trim();
+  if (v) {
+    S.name = v;
+    save();
+    render();
+  }
+}
+
+function resetProgress() {
+  localStorage.removeItem("sprint");
+  location.reload();
+}
+
+const levelChips = () => `
+  <div class="chips" role="group" aria-label="Exam difficulty level">
+    ${Object.entries(LEVELS).map(([k, v]) => {
+      const id = Number(k);
+      return `<button aria-pressed="${S.level === id}" onclick="setLevel(${id})">${v.label}</button>`;
+    }).join("")}
+  </div>`;
+
+const picker = (mode = "solo") =>
+  Object.entries(SUBJECTS).map(([s, d]) => `
+    <button onclick="start('${s}','${mode}')">
+      <div class="row"><b>${s}</b><span class="badge">${d.course}</span></div>
+      <div class="muted">${mode === "group" ? "Start live-style group quiz" : "Practice past-exam questions"}</div>
+    </button>
+  `).join("");
+
+const views = {
+  Home: () => {
+    const acc = S.answered ? Math.round((S.correct / S.answered) * 100) : 0;
+    return `
+      <section class="hero">
+        <span class="badge">Study together · Play to win</span>
+        <h1 style="margin-top:8px">Ready to sprint, ${esc(S.name)}?</h1>
+        <p class="muted">Level-by-level past-exam drills, group quiz rounds, and streak tracking in one lightweight PWA.</p>
+        <div class="grid3" style="margin-top:12px">
+          <div class="stat"><span class="muted">Level</span><b>${1 + Math.floor(S.xp / 100)}</b></div>
+          <div class="stat"><span class="muted">Accuracy</span><b>${acc}%</b></div>
+          <div class="stat"><span class="muted">Exams Done</span><b>${S.done}</b></div>
+        </div>
+        <button class="go" onclick="start('Math','solo')">Get started → Math Sprint</button>
+      </section>
+      <div class="box">
+        <h2>Difficulty Tier</h2>
+        ${levelChips()}
+      </div>
+      <h2>Choose a Subject</h2>
+      ${picker("solo")}
+    `;
+  },
+
+  Group: () => {
+    const scores = S.group.map(m => [m, S.groupScores[m] || 0]).sort((a, b) => b[1] - a[1]);
+    return `
+      <h1>Study Group Quiz</h1>
+      <p class="muted">Add classmates for turn-based live-style practice rounds.</p>
+      <div class="box">
+        <input id="m" placeholder="Add classmate name" maxlength="30">
+        <button class="go" onclick="addMember()">Add to group</button>
+      </div>
+      ${scores.length ? `
+        <div class="box">
+          <h2>Group Scoreboard</h2>
+          ${scores.map(([m, pts], i) => `
+            <div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
+              <span><b>#${i + 1}</b> ${esc(m)}</span>
+              <span class="badge">${pts} XP</span>
+            </div>
+          `).join("")}
+        </div>
+        <h2>Launch Group Round</h2>
+        ${picker("group")}
+      ` : `<p class="muted">No classmates added yet.</p>`}
+    `;
+  },
+
+  Exams: () => {
+    if (!quiz) {
+      return `
+        <h1>Past-Exam Practice</h1>
+        <div class="box"><h2>Select Level</h2>${levelChips()}</div>
+        ${picker("solo")}
+      `;
+    }
+    const { list, i, s, level, mode, score, pick, turn, left } = quiz;
+    if (i === list.length) {
+      const pct = Math.round((score / list.length) * 100);
+      return `
+        <div class="box">
+          <h1>${score} / ${list.length} correct (${pct}%)</h1>
+          <p class="muted">${s} · ${LEVELS[level].label} · ${mode === "group" ? "Group Round" : "Solo Sprint"}</p>
+          <button class="go" onclick="start('${s}','${mode}')">Play again</button>
+          <button class="ghost" onclick="go('Exams')">Choose another exam</button>
+        </div>
+      `;
+    }
+    const [q, opts, c, qLvl, tip] = list[i];
+    const activePlayer = mode === "group" && S.group.length ? S.group[turn % S.group.length] : S.name;
+    return `
+      <div class="row">
+        <span class="badge">${s} · Q${i + 1}/${list.length}</span>
+        <span class="row" style="gap:8px">
+          <span class="pill">Turn: <b>${esc(activePlayer)}</b></span>
+          <span class="pill timer" id="q-timer">${left}s</span>
+        </span>
+      </div>
+      <div class="box">
+        <p class="muted">Tier ${qLvl} · ${LEVELS[level].label}</p>
+        <h1 style="font-size:1.35rem">${esc(q)}</h1>
+        ${opts.map((o, n) => {
+          const cls = pick === null ? "" : n === c ? "right" : n === pick ? "wrong" : "";
+          const mark = pick === null ? "" : n === c ? " ✓" : n === pick ? " ✗" : "";
+          return `<button class="${cls}" ${pick !== null ? "disabled" : ""} onclick="answer(${n})">${esc(o)}${mark}</button>`;
+        }).join("")}
+        ${pick === null ? "" : `
+          <div class="box" style="margin-top:12px">
+            <b>${pick === c ? "Nice! +" + Math.round(10 * LEVELS[level].mult) + " XP" : pick === -1 ? "Time's up!" : "Review tip"}</b>
+            <p class="muted">${esc(tip)}</p>
+          </div>
+          <button class="go" onclick="next()">${i + 1 === list.length ? "Finish sprint" : "Continue →"}</button>
+        `}
+      </div>
+    `;
+  },
+
+  Lessons: () => `
+    <h1>Lessons & Mastery</h1>
+    ${Object.entries(SUBJECTS).map(([s, d]) => {
+      const m = S.mastery[s] || 0;
+      return `
+        <div class="box">
+          <div class="row"><b>${s}</b><span class="badge">${m}% mastery</span></div>
+          <p class="muted">${esc(d.course)}</p>
+          <p>${esc(d.lesson)}</p>
+          <div class="bar"><i style="width:${m}%"></i></div>
+          <button onclick="start('${s}','solo')">Drill ${s} questions</button>
+        </div>
+      `;
+    }).join("")}
+  `,
+
+  Profile: () => {
+    const acc = S.answered ? Math.round((S.correct / S.answered) * 100) : 0;
+    return `
+      <h1>Profile</h1>
+      <div class="box">
+        <label class="muted" for="n">Display name</label>
+        <input id="n" value="${esc(S.name)}" maxlength="30">
+        <button class="go" onclick="rename()">Save profile</button>
+      </div>
+      <div class="grid2">
+        <div class="stat"><span class="muted">Total XP</span><b>${S.xp}</b></div>
+        <div class="stat"><span class="muted">Streak</span><b>${S.streak} days</b></div>
+        <div class="stat"><span class="muted">Exams Finished</span><b>${S.done}</b></div>
+        <div class="stat"><span class="muted">Accuracy</span><b>${acc}%</b></div>
+      </div>
+      <button class="ghost" style="margin-top:16px" onclick="resetProgress()">Reset local progress</button>
+    `;
+  },
+
+  Ranks: () => {
+    const all = [
+      [S.name, S.xp, true],
+      ["Sample: Hana", 120, false],
+      ["Sample: Dawit", 80, false],
+      ["Sample: Sara", 40, false]
+    ].sort((a, b) => b[1] - a[1]);
+    return `
+      <h1>Ranks</h1>
+      ${all.map(([n, x, me], i) => `
+        <div class="box row" style="${me ? "border-color:var(--go)" : ""}">
+          <span><b>#${i + 1}</b> ${esc(n)} ${me ? '<span class="badge">You</span>' : ""}</span>
+          <b>${x} XP</b>
+        </div>
+      `).join("")}
+    `;
+  }
+};
+
+function render() {
+  app.innerHTML = views[page]();
+  nav.innerHTML = Object.keys(views)
+    .map(p => `<button ${p === page ? 'aria-current="page"' : ""} onclick="go('${p}')">${p}</button>`)
+    .join("");
+  updateHeader();
+}
+
+render();
 </script>
 </body>
 </html>
